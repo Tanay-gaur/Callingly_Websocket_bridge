@@ -1,0 +1,23 @@
+{
+  "livekit": {
+    "host": "wss://your-livekit-server.livekit.cloud",
+    "api_key": "your-api-key-here",
+    "api_secret": "your-api-secret-here",
+    "room_name": "websocket-bridge-room",
+    "identity": "websocket-bridge-participant"
+  },
+  "websocket": {
+    "port": 8080,
+    "host": "0.0.0.0"
+  },
+  "audio": {
+    "sample_rate": 48000,
+    "channels": 1,
+    "frame_duration": "20ms"
+  },
+  "logging": {
+    "level": "info",
+    "format": "text"
+  }
+}
+

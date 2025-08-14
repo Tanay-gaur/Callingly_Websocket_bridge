@@ -1,0 +1,23 @@
+{
+ "livekit": {
+    "host": "wss://callinglytest-2md9nz2k.livekit.cloud",
+    "api_key": "APIuzufheniJUe4",
+    "api_secret": "LnQwZhmpKKtauf6R7LluiUpFfNgdbd4lpq6Mtfj5f9KD",
+    "room_name": "websocket-bridge-room",
+    "identity": "websocket-bridge-participant"
+  },
+  "websocket": {
+    "port": 8080,
+    "host": "0.0.0.0"
+  },
+  "audio": {
+    "sample_rate": 48000,
+    "channels": 1,
+    "frame_duration": "20ms"
+  },
+  "logging": {
+    "level": "info",
+    "format": "text"
+  }
+}
+

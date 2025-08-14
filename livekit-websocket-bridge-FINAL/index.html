@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+  <!--
+    SPDX-FileCopyrightText: 2023 The Pion community <https://pion.ly>
+    SPDX-License-Identifier: MIT
+  -->
+
+  <head>
+    <meta charset="utf-8">
+  </head>
+  <body>
+    <h3> Local Video </h3>
+    <video id="localVideo" width="160" height="120" autoplay muted></video> <br />
+
+    <h3> Remote Video </h3>
+    <div id="remoteVideos"></div> <br />
+    <h3> Logs </h3>
+    <div id="logs"></div>
+  </body>
+
+  <script>
+    const logsDiv = document.getElementById('logs');
+    function log(message) {
+      const p = document.createElement('p');
+      p.textContent = message;
+      logsDiv.appendChild(p);
+    }
+
+    navigator.mediaDevices.getUserMedia({ audio: true })
+    .then(stream => {
+      document.getElementById('localVideo').srcObject = stream
+      let mediaRecorder = new MediaRecorder(stream, {mimeType: 'audio/webm;codecs=opus'})
+
+      // Use ws:// for localhost, wss:// for HTTPS
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const webSocket = new WebSocket(`${protocol}//${window.location.host}/websocket`)
+      log(`Attempting to connect to WebSocket: ${protocol}//${window.location.host}/websocket`);
+
+      webSocket.onopen = function(evt) {
+        log("WebSocket opened successfully!");
+        mediaRecorder.start(20)
+      }
+
+      webSocket.onclose = function(evt) {
+        log(`Websocket has closed (code: ${evt.code}, reason: ${evt.reason})`);
+        if (evt.code !== 1000) {
+          window.alert(`Websocket has closed unexpectedly (code: ${evt.code})`)
+        }
+      }
+
+      mediaRecorder.ondataavailable = e =>  {
+        if (webSocket.readyState === WebSocket.OPEN) {
+          log(`Sending data: ${e.data.size} bytes`);
+          webSocket.send(e.data)
+        } else {
+          log(`WebSocket not ready, state: ${webSocket.readyState}`);
+        }
+      }
+
+      webSocket.onmessage = function(evt) {
+        log(`Received message: ${evt.data}`);
+      }
+
+      webSocket.onerror = function(evt) {
+        log(`WebSocket error occurred`);
+        console.error('WebSocket error:', evt);
+        window.alert("WebSocket connection error - check console for details")
+      }
+    }).catch(error => {
+      log(`getUserMedia error: ${error.name} - ${error.message}`);
+      window.alert(`getUserMedia error: ${error.name} - ${error.message}`);
+    })
+  </script>
+</html>
+
+
